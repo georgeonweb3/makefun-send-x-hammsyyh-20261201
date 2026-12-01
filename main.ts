@@ -63,3 +63,11 @@ if (!match || match[1] === '0') {
   console.error(`POST.json url does not name a real X post: ${String(url)}`);
   process.exit(1);
 }
+// Real X status ids are long snowflakes with no leading zero; a short or
+// zero-padded id means the URL was hand-typed or truncated, not copied from
+// a live post. Reject it rather than point the gate at a dead link.
+const statusId = match[1];
+if (statusId.length < 15 || statusId.startsWith('0')) {
+  console.error(`POST.json status id is not a plausible X snowflake: ${statusId}`);
+  process.exit(1);
+}
